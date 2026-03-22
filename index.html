@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>數學挑戰遊戲</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #eef7ff 0%, #dff0ff 100%);
+    color: #1f2d3d;
+    text-align: center;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 14px 36px;
+  }
+
+  h1 {
+    margin: 8px 0;
+    font-size: 30px;
+    font-weight: 900;
+  }
+
+  .subtitle {
+    font-size: 17px;
+    color: #647789;
+    margin-bottom: 12px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 12px 8px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .levelBox {
+    background: #fff;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+  }
+
+  .levelTitle {
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 12px;
+  }
+
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .levelBtn {
+    border: 2px solid #cfe0f5;
+    background: #f9fcff;
+    border-radius: 16px;
+    padding: 14px 10px;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .levelBtn.active {
+    background: #2e7be6;
+    color: #fff;
+    border-color: #2e7be6;
+  }
+
+  #characterBox {
+    min-height: 78px;
+    margin: 6px 0 10px;
+  }
+
+  #character {
+    font-size: 58px;
+    display: inline-block;
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .happy {
+    animation: happy 0.45s ease-in-out 2 !important;
+  }
+
+  @keyframes happy {
+    0%,100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.15) rotate(-8deg); }
+    75% { transform: scale(1.15) rotate(8deg); }
+  }
+
+  .spin {
+    animation: spinny 0.45s ease-in-out;
+  }
+
+  @keyframes spinny {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(18deg) scale(1.18); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  #questionBox {
+    background: #fff;
+    border-radius: 22px;
+    padding: 22px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+  }
+
+  #prompt {
+    font-size: 23px;
+    color: #5f6f80;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  #question {
+    font-size: 78px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 10px 0;
+    transition: transform .15s ease;
+  }
+
+  .pop {
+    transform: scale(1.15);
+  }
+
+  #tip {
+    font-size: 17px;
+    color: #7a8d9d;
+  }
+
+  #message {
+    min-height: 42px;
+    font-size: 23px;
+    font-weight: 900;
+    margin: 10px 0 14px;
+  }
+
+  #buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  button {
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .answerBtn {
+    border: none;
+    background: #fff;
+    color: #22344a;
+    border-radius: 18px;
+    padding: 22px 10px;
+    font-size: 32px;
+    font-weight: 900;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+    cursor: pointer;
+  }
+
+  .answerBtn.correct {
+    background: #43a047;
+    color: #fff;
+  }
+
+  .answerBtn.wrong {
+    background: #e53935;
+    color: #fff;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .controlBtn {
+    border: none;
+    border-radius: 16px;
+    padding: 15px 20px;
+    font-size: 21px;
+    font-weight: 900;
+    color: #fff;
+    background: #2e7be6;
+    cursor: pointer;
+    box-shadow: 0 8px 16px rgba(46,123,230,0.25);
+  }
+
+  .controlBtn.secondary {
+    background: #6f8192;
+  }
+
+  #endScreen {
+    display: none;
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px 16px;
+    margin-top: 18px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+  }
+
+  #endTitle {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+
+  #endStats {
+    font-size: 24px;
+    line-height: 1.8;
+    margin-bottom: 14px;
+  }
+
+  #playerName {
+    width: 100%;
+    max-width: 320px;
+    padding: 14px 16px;
+    font-size: 21px;
+    border: 2px solid #cfe0f5;
+    border-radius: 14px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  #leaderboard {
+    text-align: left;
+    background: #f7fbff;
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+
+  #leaderboard h3 {
+    text-align: center;
+    margin: 0 0 8px;
+    font-size: 22px;
+  }
+
+  #leaderboardList {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 19px;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 640px) {
+    .topbar {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .levels {
+      grid-template-columns: 1fr;
+    }
+
+    h1 { font-size: 28px; }
+    #prompt { font-size: 21px; }
+    #question { font-size: 68px; }
+    #message { font-size: 21px; }
+    .answerBtn { font-size: 28px; padding: 18px 10px; }
+    .controlBtn { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>數學挑戰遊戲</h1>
+    <div class="subtitle">先揀 Level，再開始挑戰</div>
+
+    <div class="topbar">
+      <div class="card">⏱️ <span id="time">60</span>s</div>
+      <div class="card">⭐ <span id="score">0</span></div>
+      <div class="card">🔥 <span id="combo">0</span></div>
+      <div class="card">🏆 <span id="best">0</span></div>
+    </div>
+
+    <div class="levelBox">
+      <div class="levelTitle">選擇 Level</div>
+      <div class="levels">
+        <button class="levelBtn active" data-level="1">Level 1<br>湊10</button>
+        <button class="levelBtn" data-level="2">Level 2<br>湊20</button>
+        <button class="levelBtn" data-level="3">Level 3<br>加法快答</button>
+      </div>
+    </div>
+
+    <div id="characterBox">
+      <div id="character">🚽😜</div>
+    </div>
+
+    <div id="questionBox">
+      <div id="prompt">見到呢個數，要揀邊個先可以湊成10？</div>
+      <div id="question">?</div>
+      <div id="tip">3秒內答啱會有 Combo 加成！</div>
+    </div>
+
+    <div id="message"></div>
+    <div id="buttons"></div>
+
+    <div class="controls">
+      <button id="startBtn" class="controlBtn">開始遊戲</button>
+      <button id="resetBtn" class="controlBtn secondary">清除最高分</button>
+    </div>
+
+    <div id="endScreen">
+      <div id="endTitle">時間到！</div>
+      <div id="endStats"></div>
+
+      <input id="playerName" type="text" maxlength="12" placeholder="輸入你個名" />
+      <br>
+      <button id="saveBtn" class="controlBtn">儲存成績</button>
+
+      <div id="leaderboard">
+        <h3>📋 排行榜</h3>
+        <ol id="leaderboardList"></ol>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let currentLevel = 1;
+  let score = 0;
+  let combo = 0;
+  let timeLeft = 60;
+  let timer = null;
+  let gameRunning = false;
+  let answered = false;
+  let questionStartTime = 0;
+  let correctAnswer = 0;
+  let savedThisRound = false;
+  let best = Number(localStorage.getItem("math_game_best_multi")) || 0;
+
+  const timeEl = document.getElementById("time");
+  const scoreEl = document.getElementById("score");
+  const comboEl = document.getElementById("combo");
+  const bestEl = document.getElementById("best");
+  const promptEl = document.getElementById("prompt");
+  const questionEl = document.getElementById("question");
+  const messageEl = document.getElementById("message");
+  const buttonsEl = document.getElementById("buttons");
+  const endScreenEl = document.getElementById("endScreen");
+  const endStatsEl = document.getElementById("endStats");
+  const playerNameEl = document.getElementById("playerName");
+  const leaderboardListEl = document.getElementById("leaderboardList");
+  const characterEl = document.getElementById("character");
+
+  bestEl.innerText = best;
+  renderLeaderboard();
+
+  function bindTap(el, fn) {
+    let touched = false;
+
+    el.addEventListener("touchend", function(e) {
+      e.preventDefault();
+      touched = true;
+      fn(e);
+      setTimeout(() => touched = false, 300);
+    }, { passive: false });
+
+    el.addEventListener("click", function(e) {
+      if (touched) return;
+      fn(e);
+    });
+  }
+
+  function playBeep(freq, duration = 0.12) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = "sine";
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function setMessage(text, color = "#22344a") {
+    messageEl.innerText = text;
+    messageEl.style.color = color;
+  }
+
+  function animateCharacter(type) {
+    characterEl.classList.remove("happy", "spin");
+    void characterEl.offsetWidth;
+    characterEl.classList.add(type);
+  }
+
+  function animateQuestion() {
+    questionEl.classList.add("pop");
+    setTimeout(() => questionEl.classList.remove("pop"), 150);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function generateOptions(correct, min, max) {
+    const set = new Set([correct]);
+    while (set.size < 4) {
+      set.add(Math.floor(Math.random() * (max - min + 1)) + min);
+    }
+    return shuffle([...set]);
+  }
+
+  function newQuestion() {
+    answered = false;
+    questionStartTime = Date.now();
+    buttonsEl.innerHTML = "";
+    setMessage("");
+
+    let options = [];
+
+    if (currentLevel === 1) {
+      const n = Math.floor(Math.random() * 9) + 1;
+      correctAnswer = 10 - n;
+      promptEl.innerText = "見到呢個數，要揀邊個先可以湊成10？";
+      questionEl.innerText = n;
+      options = generateOptions(correctAnswer, 0, 10);
+
+    } else if (currentLevel === 2) {
+      const n = Math.floor(Math.random() * 19) + 1;
+      correctAnswer = 20 - n;
+      promptEl.innerText = "見到呢個數，要揀邊個先可以湊成20？";
+      questionEl.innerText = n;
+      options = generateOptions(correctAnswer, 0, 20);
+
+    } else {
+      const a = Math.floor(Math.random() * 10) + 1;
+      const b = Math.floor(Math.random() * 10) + 1;
+      correctAnswer = a + b;
+      promptEl.innerText = "快答：下面邊個答案啱？";
+      questionEl.innerText = a + " + " + b;
+      options = generateOptions(correctAnswer, 2, 20);
+    }
+
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "answerBtn";
+      btn.innerText = opt;
+      bindTap(btn, () => checkAnswer(opt, btn));
+      buttonsEl.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(answer, btn) {
+    if (!gameRunning || answered) return;
+    answered = true;
+
+    const responseTime = (Date.now() - questionStartTime) / 1000;
+    const allBtns = document.querySelectorAll(".answerBtn");
+
+    if (answer === correctAnswer) {
+      let gained = 1;
+      if (responseTime <= 3) {
+        combo++;
+        gained += combo;
+        setMessage(`🚽 Skibidi! ${responseTime.toFixed(1)}秒！ +${gained} 分　🔥 Combo x${combo}`, "#2e7d32");
+        playBeep(820, 0.12);
+        setTimeout(() => playBeep(1050, 0.10), 110);
+        animateCharacter("happy");
+      } else {
+        combo = 0;
+        setMessage(`✅ 啱喇！ +1 分　(${responseTime.toFixed(1)}秒)`, "#1565c0");
+        playBeep(620, 0.12);
+        animateCharacter("spin");
+      }
+
+      score += gained;
+      scoreEl.innerText = score;
+      comboEl.innerText = combo;
+      btn.classList.add("correct");
+      animateQuestion();
+
+    } else {
+      combo = 0;
+      comboEl.innerText = combo;
+      btn.classList.add("wrong");
+
+      allBtns.forEach(b => {
+        if (Number(b.innerText) === correctAnswer) b.classList.add("correct");
+      });
+
+      setMessage(`❌ 答錯，答案係 ${correctAnswer}　Combo 清零`, "#c62828");
+      playBeep(220, 0.15);
+      animateCharacter("spin");
+    }
+
+    setTimeout(() => {
+      if (gameRunning) newQuestion();
+    }, 700);
+  }
+
+  function startGame() {
+    clearInterval(timer);
+
+    score = 0;
+    combo = 0;
+    timeLeft = 60;
+    gameRunning = true;
+    answered = false;
+    savedThisRound = false;
+
+    scoreEl.innerText = score;
+    comboEl.innerText = combo;
+    timeEl.innerText = timeLeft;
+    endScreenEl.style.display = "none";
+    playerNameEl.value = "";
+
+    newQuestion();
+
+    timer = setInterval(() => {
+      timeLeft--;
+      timeEl.innerText = timeLeft;
+
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function endGame() {
+    clearInterval(timer);
+    gameRunning = false;
+    buttonsEl.innerHTML = "";
+    questionEl.innerText = "🎉";
+    setMessage("");
+    animateCharacter("happy");
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem("math_game_best_multi", best);
+      bestEl.innerText = best;
+    }
+
+    const badge =
+      score >= 40 ? "🥇 金牌王者" :
+      score >= 25 ? "🥈 銀牌高手" :
+      score >= 12 ? "🥉 銅牌新星" :
+      "🙂 再接再厲";
+
+    const levelText =
+      currentLevel === 1 ? "Level 1（湊10）" :
+      currentLevel === 2 ? "Level 2（湊20）" :
+      "Level 3（加法快答）";
+
+    endStatsEl.innerHTML = `
+      關卡：<b>${levelText}</b><br>
+      今次分數：<b>${score}</b><br>
+      最高分：<b>${best}</b><br>
+      最後 Combo：<b>${combo}</b><br>
+      本次徽章：<b>${badge}</b>
+    `;
+
+    endScreenEl.style.display = "block";
+    renderLeaderboard();
+  }
+
+  function getLeaderboard() {
+    return JSON.parse(localStorage.getItem("math_game_leaderboard_multi") || "[]");
+  }
+
+  function saveLeaderboard(name, scoreValue, level) {
+    const list = getLeaderboard();
+    list.push({
+      name: name || "無名高手",
+      score: scoreValue,
+      level: level
+    });
+    list.sort((a, b) => b.score - a.score);
+    localStorage.setItem("math_game_leaderboard_multi", JSON.stringify(list.slice(0, 12)));
+  }
+
+  function renderLeaderboard() {
+    const list = getLeaderboard();
+    leaderboardListEl.innerHTML = "";
+
+    if (!list.length) {
+      leaderboardListEl.innerHTML = "<li>未有紀錄</li>";
+      return;
+    }
+
+    list.forEach(item => {
+      const li = document.createElement("li");
+      li.innerHTML = `<b>${escapeHtml(item.name)}</b> — ${item.score} 分（L${item.level}）`;
+      leaderboardListEl.appendChild(li);
+    });
+  }
+
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function saveScore() {
+    if (savedThisRound) {
+      setMessage("今次成績已經儲存咗", "#607d8b");
+      return;
+    }
+
+    const name = playerNameEl.value.trim() || "無名高手";
+    saveLeaderboard(name, score, currentLevel);
+    renderLeaderboard();
+    savedThisRound = true;
+    setMessage(`✅ 已儲存 ${name} 嘅成績！`, "#2e7d32");
+    playBeep(760, 0.12);
+    setTimeout(() => playBeep(980, 0.12), 120);
+  }
+
+  function resetBest() {
+    best = 0;
+    localStorage.setItem("math_game_best_multi", best);
+    bestEl.innerText = best;
+    setMessage("已清除最高分", "#607d8b");
+  }
+
+  document.querySelectorAll(".levelBtn").forEach(btn => {
+    bindTap(btn, () => {
+      document.querySelectorAll(".levelBtn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentLevel = Number(btn.dataset.level);
+
+      if (currentLevel === 1) {
+        setMessage("已選 Level 1：湊10", "#1565c0");
+      } else if (currentLevel === 2) {
+        setMessage("已選 Level 2：湊20", "#1565c0");
+      } else {
+        setMessage("已選 Level 3：加法快答", "#1565c0");
+      }
+    });
+  });
+
+  bindTap(document.getElementById("startBtn"), startGame);
+  bindTap(document.getElementById("resetBtn"), resetBest);
+  bindTap(document.getElementById("saveBtn"), saveScore);
+</script>
+</body>
+</html>
